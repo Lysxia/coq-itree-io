@@ -3,7 +3,10 @@ shortname: coq-itree-io
 opam_name: coq-itree-io
 organization: Lysxia
 action: true
-ci_test_dependants: true
+ci_test_dependants:
+  enabled: true
+  packages:
+    - coq-async-test
 synopsis: Run interaction trees in IO
 description: Interpret itree in the IO monad of simple-io.
 authors:
@@ -17,18 +20,29 @@ dependencies:
       version: '{ >= "3.2.0" }'
   - opam:
       name: coq-simple-io
-      version: '{ >= "1.3.0" }'
+      version: '{ >= "1.3.0" } | "rocq-simple-io"'
 namespace: ITreeIO
-opam-file-maintainer: 'Yishuai Li <liyishuai.lys@alibaba-inc.com>'
+opam-file-maintainer: 'Yishuai Li <yishuai.li@pingcap.com>'
 tested_coq_opam_versions:
-  - version: 'dev'
-  - version: '8.18'
-  - version: '8.17'
+  - version: '8.14-ocaml-4.13-flambda'
+  - version: '8.15-ocaml-4.13-flambda'
   - version: '8.16'
-  - version: '8.15'
-  - version: '8.14'
-  - version: '8.13'
-  - version: '8.12'
+  - version: '8.17'
+  - version: '8.18'
+  - version: '8.19'
+  - version: '8.20'
+tested_rocq_opam_versions:
+  - version: '9.0'
+  - version: '9.1'
+  - version: 'dev'
+action_appendix: |2-
+            before_install: |
+              startGroup "Setup opam"
+                opam unpin -n dune || true
+              endGroup
+            export: 'OPAMSOLVERTIMEOUT'
+          env:
+            OPAMSOLVERTIMEOUT: 300
 supported_coq_versions:
   opam: '{ >= "8.12" }'
   test: '8.12 or later'
