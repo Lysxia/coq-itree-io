@@ -9,6 +9,7 @@ on:
   pull_request:
     branches:
       - '**'
+  workflow_dispatch:
 
 jobs:
   build:
@@ -17,17 +18,19 @@ jobs:
     strategy:
       matrix:
         image:
-          - 'coqorg/coq:dev'
-          - 'coqorg/coq:8.18'
-          - 'coqorg/coq:8.17'
+          - 'coqorg/coq:8.14-ocaml-4.13-flambda'
+          - 'coqorg/coq:8.15-ocaml-4.13-flambda'
           - 'coqorg/coq:8.16'
-          - 'coqorg/coq:8.15'
-          - 'coqorg/coq:8.14'
-          - 'coqorg/coq:8.13'
-          - 'coqorg/coq:8.12'
+          - 'coqorg/coq:8.17'
+          - 'coqorg/coq:8.18'
+          - 'coqorg/coq:8.19'
+          - 'coqorg/coq:8.20'
+          - 'rocq/rocq-prover:9.0'
+          - 'rocq/rocq-prover:9.1'
+          - 'rocq/rocq-prover:dev'
       fail-fast: false
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
       - uses: coq-community/docker-coq-action@v1
         with:
           opam_file: 'coq-itree-io.opam'
@@ -35,14 +38,20 @@ jobs:
           after_script: |
             startGroup "Test dependants"
               PINS=$(opam list -s --pinned --columns=package | xargs | tr ' ' ,)
-              PACKAGES=`opam list -s --depends-on coq-itree-io --coinstallable-with $PINS`
+              PACKAGES="coq-async-test "
               for PACKAGE in $PACKAGES
               do DEPS_FAILED=false
-                 opam install -y --deps-only $PACKAGE || DEPS_FAILED=true
+                 opam install -y -t --deps-only $PACKAGE || DEPS_FAILED=true
                  [ $DEPS_FAILED == true ] || opam install -t $PACKAGE
               done
             endGroup
-
+          before_install: |
+            startGroup "Setup opam"
+              opam unpin -n dune || true
+            endGroup
+          export: 'OPAMSOLVERTIMEOUT'
+        env:
+          OPAMSOLVERTIMEOUT: 300
 
 # See also:
 # https://github.com/coq-community/docker-coq-action#readme
